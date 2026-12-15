@@ -14,7 +14,7 @@ export const names = [
   "Temple",
   "Gold Bars",
 ];
-export const personal = [0, 3, 4, 5],
+export const personal = [3, 0, 4, 5],
   heritage = [1, 2, 6];
 export const category = (n: number) =>
   n === 7 ? 3 : personal.includes(n) ? 1 : 2;
@@ -23,10 +23,10 @@ const mod = (a: number) => ((a % 7) + 7) % 7,
   smooth = T.MathUtils.smoothstep;
 export const state = {
   p: 0,
-  slide: 0,
+  slide: 3,
   paused: matchMedia("(prefers-reduced-motion: reduce)").matches,
   hover: false,
-  chosen: [0, 0, 1, 7],
+  chosen: [3, 3, 1, 7],
   contact: 0,
   inspect: 0,
   zoom: 1,
@@ -39,7 +39,7 @@ export const state = {
 };
 const s = state;
 let next = 0,
-  goal = 0;
+  goal = 3;
 export function change(d: number) {
   goal += d;
   next = performance.now() + 2800;
@@ -337,6 +337,8 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
     },
   });
   s.p = trigger.progress * scrollSteps;
+  let renderedProgress = s.p;
+  const pointer = { x: s.px, y: s.py };
   next = performance.now() + 1800;
   // Run once at the top. Return control immediately on navigation or input.
   const opening = !location.hash && !scrollY && !reduced();
@@ -357,7 +359,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       s.p > 0 ||
       s.manual ||
       s.paused ||
-      goal !== 0 ||
+      goal !== 3 ||
       s.contact > 0;
     const t = skip ? 2 : introStart ? (now - introStart) / 1000 : 0;
     reveal.forEach((node, index) => {
@@ -395,6 +397,14 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       dt = Math.min(65, now - last);
     last = now;
     if (document.hidden) return;
+    // One shared progress value keeps camera, products and copy together.
+    // Time-based damping gives wheel steps a short, consistent settle.
+    renderedProgress = reduced()
+      ? s.p
+      : T.MathUtils.damp(renderedProgress, s.p, 10, dt / 1000);
+    if (Math.abs(renderedProgress - s.p) < .0001) renderedProgress = s.p;
+    pointer.x = T.MathUtils.damp(pointer.x, s.px, 8, dt / 1000);
+    pointer.y = T.MathUtils.damp(pointer.y, s.py, 8, dt / 1000);
     const intro = introTime(now);
     const low = reduced(),
       en = s.contact;
@@ -413,7 +423,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
     }
     if (!low) clock += dt * 0.001;
     const coin = mod(Math.round(s.slide)),
-      chap = Math.round(s.p);
+      chap = Math.round(renderedProgress);
     if (chap !== prev || coin !== oldCoin) {
       onUpdate(chap, coin);
       prev = chap;
@@ -438,7 +448,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       if (snapshot === signature && now - next > 2000) return;
       snapshot = signature;
     }
-    const p = low ? chap : s.p,
+    const p = low ? chap : renderedProgress,
       a = smooth(p, 0.08, 0.83),
       b = smooth(p, 1.18, 1.82),
       c = smooth(p, 2.18, 2.84),
@@ -479,7 +489,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       0,
       dist * (1 - 0.11 * arc - 0.07 * orbit - 0.15 * close),
     );
-    key.position.set(3 + s.px * 2 - ivory * 4, 5 + s.py, 3);
+    key.position.set(3 + pointer.x * 2 - ivory * 4, 5 + pointer.y, 3);
     models.forEach((model, i) => {
       const k = mod(i - s.slide + 3),
         j = Math.floor(k);
@@ -623,7 +633,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
         u = mix(originX, u, spread);
         if (!mobile && k < 2) u -= 0.065 * Math.sin(Math.PI * spread);
         v = mix(originY, v, spread);
-        if (i === 0) {
+        if (i === 3) {
           ry += turn * 1.43;
           rx += turn * 0.24;
           r *= 1 + turn * 0.19;
@@ -645,8 +655,8 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
         ry += s.ry * strength;
         r *= 1 + (s.zoom - 1) * strength;
         if (!low) {
-          rx += s.py * 0.045;
-          ry += s.px * 0.07 + Math.sin(clock * 0.8) * 0.043;
+          rx += pointer.y * 0.045;
+          ry += pointer.x * 0.07 + Math.sin(clock * 0.8) * 0.043;
           v += Math.sin(clock * 1.3) * 0.004;
         }
       }
@@ -679,7 +689,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       model.rotation.set(rx, ry, bar ? 0.66 : 0, "XYZ");
       if (!bar) {
         model.userData.highlight.value =
-          i === 0 ? mix(-0.55, 1.3, smooth(intro, 0.59, 1.49)) : 2;
+          i === 3 ? mix(-0.55, 1.3, smooth(intro, 0.59, 1.49)) : 2;
         model.userData.engraving.value =
           portrait && !low && p < 1
             ? 1 - smooth(p, 0.36, 0.55) + smooth(p, 0.55, 0.94)
@@ -716,8 +726,8 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       !introDone &&
       !introStart &&
       (now >= readyDeadline ||
-        (models[0].children[0] instanceof T.Mesh &&
-          models[0].children[0].material.map.image))
+        (models[3].children[0] instanceof T.Mesh &&
+          models[3].children[0].material.map.image))
     ) {
       introStart = performance.now();
       next = introStart + 2700;
