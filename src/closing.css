@@ -1,0 +1,182 @@
+.orbit {
+  position: absolute;
+  z-index: 2;
+  top: 51.8%;
+  left: 50%;
+  width: min(33vw, 59vh);
+  aspect-ratio: 1;
+  border: 1px solid #f0ce7840;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(calc(0.74 + 0.26 * var(--pair)));
+  opacity: var(--pair);
+  outline: 1px solid #efcc7926;
+  outline-offset: 1vw;
+}
+.orbit:before,
+.orbit:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  background: #e6c581;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.orbit:after {
+  top: 100%;
+}
+.audiences {
+  display: grid;
+  grid-template-columns: 27.5% 27.5%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6vh 5vw 0;
+  color: var(--paper);
+}
+.audiences article {
+  display: grid;
+  justify-items: start;
+  gap: min(3.4vh, 2vw);
+  transform: translateX(calc(-4vw * var(--reveal)));
+}
+.audiences article + article {
+  transform: translateX(calc(4vw * var(--reveal)));
+}
+.audiences small,
+.values small {
+  font-size: clamp(11px, 1.04vw, 22px);
+  letter-spacing: 0.17em;
+}
+.audiences h2,
+.values h2 {
+  font-size: min(4.58vw, 9.3vh);
+}
+.audiences p {
+  font-size: min(1.27vw, 2.7vh);
+  color: #fcf1dbda;
+  line-height: 1.65;
+  min-height: 6.6em;
+}
+.audiences .link,
+.closing .link {
+  font-size: min(1.37vw, 3vh);
+}
+.audiences .link:hover,
+.closing button:hover {
+  color: #d3a960;
+}
+.values {
+  left: 51%;
+  right: 6%;
+  top: 6%;
+  gap: min(3.55vh, 2vw);
+}
+.values dl {
+  margin: 0;
+}
+.values dl div {
+  border-top: 1px solid #a97d3580;
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  padding: min(2.5vh, 1.75vw) 0;
+  transform: translateY(calc(var(--reveal) * 3vh));
+}
+.values dl div:nth-child(2) {
+  transform: translateY(calc(var(--reveal) * 6vh));
+}
+.values dl div:last-child {
+  transform: translateY(calc(var(--reveal) * 9vh));
+  border-bottom: 1px solid #a97d3580;
+}
+.values dt {
+  font:
+    600 min(2.6vw, 5.4vh)/1 "Cormorant Garamond Variable",
+    serif;
+  letter-spacing: -0.04em;
+}
+.values dd {
+  margin: 0;
+  font-size: min(1.13vw, 2.22vh);
+  line-height: 1.55;
+}
+.closing {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: min(1.1vw, 2.3vh);
+}
+@media (max-aspect-ratio: 9/10),
+  (max-width: 660px) and (orientation: portrait) {
+  .orbit {
+    top: 23.6%;
+    width: min(43vw, 24vh);
+  }
+  .audiences,
+  .values {
+    inset: 38% 7% 2%;
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .audiences article {
+    display: block;
+    padding: 2.3svh 0;
+  }
+  .audiences article + article {
+    border-top: 1px solid #f3d49455;
+  }
+  .audiences small,
+  .values small {
+    font-size: clamp(9px, 1.28svh, 14px);
+    display: block;
+  }
+  .audiences br,
+  .values br {
+    display: none;
+  }
+  .audiences em:before,
+  .values em:before {
+    content: " ";
+  }
+  .audiences h2,
+  .values h2 {
+    font-size: min(8.55vw, 4.7svh);
+    margin: 0.85svh 0;
+    line-height: 1.02;
+  }
+  .audiences p,
+  .values dd {
+    font-size: min(3.6vw, 1.88svh);
+    line-height: 1.45;
+    min-height: auto;
+  }
+  .audiences .link,
+  .closing .link {
+    font-size: min(4vw, 2.02svh);
+  }
+  .audiences .link {
+    margin-top: 1.3svh;
+  }
+  .values {
+    gap: 1.7svh;
+    inset: 36% 7% 2%;
+  }
+  .values dt {
+    font-size: min(6.8vw, 3.65svh);
+  }
+  .values dl div {
+    padding: 1.85svh 0;
+  }
+  .closing {
+    font-size: min(3.6vw, 1.87svh);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .audiences small,
+  .values small {
+    font-size: 2.25vh;
+  }
+}
