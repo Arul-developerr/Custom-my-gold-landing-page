@@ -2,6 +2,7 @@ import express from "express";
 import nodemailer from "nodemailer";
 import multer from "multer";
 import { existsSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 if (existsSync(".env")) process.loadEnvFile(".env");
 const recipient = "custommygold@gmail.com";
 const app = express(),
@@ -89,4 +90,8 @@ app.use((err, req, res, next) =>
     .json({ sent: false }),
 );
 app.use(express.static("dist"));
-app.listen(PORT, () => console.log("http://localhost:" + PORT));
+export default app;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  app.listen(PORT, () => console.log("http://localhost:" + PORT));
+}
