@@ -5,7 +5,7 @@ Run npm ci, npm run build and npm start. Development uses npm run dev. React Bit
 
 ## Enquiry delivery
 
-Set SMTP_HOST, SMTP_PORT (587 by default), SMTP_USER, SMTP_PASS, MAIL_FROM and ENQUIRY_TO in the server environment before npm start. Use TLS and keep these values out of the client. Delivery is disabled without configuration. The production server handles /api/enquiry. Vite alone serves the UI. The success message requires SMTP acceptance. Configure rate limits and upload screening at your hosting gateway before public launch.
+All enquiries go to custommygold@gmail.com. The server defaults to sending from that Gmail account. Set SMTP_PASS to its Google app password in the server environment or the ignored project .env file, then restart npm start. Use Node 22 or newer. To send from another mailbox, set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM. Replies go to the visitor. The server requires TLS and only confirms submission after SMTP acceptance. Vite development proxies the enquiry endpoint to the running Node server on port 4173. Static hosting alone cannot run the mail endpoint.
 
 ## Assets and checks
 

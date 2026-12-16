@@ -401,7 +401,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
     // Time-based damping gives wheel steps a short, consistent settle.
     renderedProgress = reduced()
       ? s.p
-      : T.MathUtils.damp(renderedProgress, s.p, 10, dt / 1000);
+      : T.MathUtils.damp(renderedProgress, s.p, 22, dt / 1000);
     if (Math.abs(renderedProgress - s.p) < .0001) renderedProgress = s.p;
     pointer.x = T.MathUtils.damp(pointer.x, s.px, 8, dt / 1000);
     pointer.y = T.MathUtils.damp(pointer.y, s.py, 8, dt / 1000);

@@ -1,18 +1,20 @@
 import express from "express";
 import nodemailer from "nodemailer";
 import multer from "multer";
+import { existsSync } from "node:fs";
+if (existsSync(".env")) process.loadEnvFile(".env");
+const recipient = "custommygold@gmail.com";
 const app = express(),
   {
-    SMTP_HOST,
+    SMTP_HOST = "smtp.gmail.com",
     SMTP_PORT = "587",
-    SMTP_USER,
+    SMTP_USER = recipient,
     SMTP_PASS,
-    ENQUIRY_TO,
-    MAIL_FROM,
+    MAIL_FROM = SMTP_USER,
     PORT = 4173,
   } = process.env;
 const transport =
-  SMTP_HOST && SMTP_USER && SMTP_PASS && ENQUIRY_TO && MAIL_FROM
+  SMTP_HOST && SMTP_USER && SMTP_PASS && MAIL_FROM
     ? nodemailer.createTransport({
         host: SMTP_HOST,
         port: Number(SMTP_PORT),
@@ -36,7 +38,7 @@ app.post(
       !["name", "phone", "email", "category", "quantity", "design"].every(
         (k) => typeof data[k] === "string" && data[k].trim(),
       ) ||
-      !/^\S+@\S+\.\S+$/.test(data.email) ||
+      !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(data.email) ||
       !/^\+?[0-9 ]{7,20}$/.test(data.phone) ||
       !/^\d+$/.test(data.quantity) ||
       Number(data.quantity) < 1
@@ -50,7 +52,8 @@ app.post(
       return res.sendStatus(415);
     const result = await transport.sendMail({
       from: MAIL_FROM,
-      to: ENQUIRY_TO,
+      to: recipient,
+      replyTo: { address: data.email, name: "" },
       subject: "Custom My Gold website enquiry",
       text: [
         "name",

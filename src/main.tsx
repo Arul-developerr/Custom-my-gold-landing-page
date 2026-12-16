@@ -16,6 +16,7 @@ import {
 import { gsap } from "gsap";
 import { motion, useReducedMotion } from "motion/react";
 import BlurText from "./BlurText";
+import { go, installSectionNavigation } from "./sections";
 import {
   start,
   scrollSteps,
@@ -203,6 +204,11 @@ function Enquiry({
           </button>
         </fieldset>
         <div role="status">{status}</div>
+        {(status.startsWith("Delivery") || status.startsWith("Unable")) && (
+          <p> You can also email your details and reference image to{" "}
+            <a style={{color:"inherit"}} href="mailto:custommygold@gmail.com?subject=Custom%20My%20Gold%20enquiry">custommygold@gmail.com</a>.
+          </p>
+        )}
       </form>
     </div>
   );
@@ -216,14 +222,6 @@ function App() {
     [product, setProduct] = useState(0),
     [, refresh] = useState(0);
   const low = useReducedMotion();
-  function go(i: number) {
-    window.scrollTo({
-      top:
-        (i * (document.documentElement.scrollHeight - innerHeight)) /
-        scrollSteps,
-      behavior: reduced() ? "instant" : "smooth",
-    });
-  }
   function view(open: boolean) {
     setInspect(open);
     reset();
@@ -264,15 +262,11 @@ function App() {
   }
   useLayoutEffect(() => {
     start((a, b) => setPage([a, b]));
+    installSectionNavigation();
     function followLink(event?: HashChangeEvent) {
       if (event?.oldURL.endsWith("#enquiry")) return;
       if (location.hash === "#partners" || location.hash === "#values") {
-        window.scrollTo(
-          0,
-          ((location.hash === "#partners" ? 4 : 5) *
-            (document.documentElement.scrollHeight - innerHeight)) /
-            scrollSteps,
-        );
+        go(location.hash === "#partners" ? 4 : 5, true);
       }
     }
     followLink();
@@ -550,6 +544,9 @@ function App() {
             zoom(d / drag.distance);
             drag.distance = d;
           } else if (chapter || inspect || contact) {
+            if (e.pointerType === "touch" && !inspect && !contact) {
+              if (Math.abs(e.clientX - drag.x) < Math.abs(e.clientY - drag.y)) return;
+            }
             s.ry += (e.clientX - drag.x) * 0.01;
             s.rx += (e.clientY - drag.y) * 0.008;
             drag.x = e.clientX;
@@ -562,7 +559,7 @@ function App() {
           if (!chapter && !contact && !inspect) {
             const x = e.clientX - drag.x,
               y = e.clientY - drag.y,
-              d = Math.abs(x) > Math.abs(y) ? x : y;
+              d = Math.abs(x) > Math.abs(y) ? x : e.pointerType === "touch" ? 0 : y;
             if (Math.abs(d) > 25) change(-Math.sign(d));
           }
           if (s.manual) {
