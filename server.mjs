@@ -20,7 +20,10 @@ const transport =
         port: Number(SMTP_PORT),
         secure: SMTP_PORT === "465",
         requireTLS: true,
-        auth: { user: SMTP_USER, pass: SMTP_PASS },
+        auth: {
+          user: SMTP_USER,
+          pass: SMTP_HOST === "smtp.gmail.com" ? SMTP_PASS.replace(/\s/g, "") : SMTP_PASS,
+        },
       })
     : null;
 const upload = multer({
