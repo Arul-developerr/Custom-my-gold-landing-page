@@ -698,6 +698,19 @@ h1 em {
     transparent 70%
   );
 }
+
+/* Fixed-size shadows can move and scale without repainting a live blur. */
+.compact-rendering:not(.fallback) .shadow {
+  width: 128px;
+  height: 128px;
+  background: radial-gradient(ellipse at 46% 57%, #0009 38%, #0005 59%, transparent 73%);
+  filter: none;
+  box-shadow: none;
+}
+.ivory .compact-rendering:not(.fallback) .shadow {
+  background: radial-gradient(ellipse at 45% 59%, #572d0a77 38%, #572d0a40 59%, transparent 73%);
+  box-shadow: none;
+}
 @media (max-height: 620px) and (orientation: portrait) {
   .product {
     gap: 1.25svh;

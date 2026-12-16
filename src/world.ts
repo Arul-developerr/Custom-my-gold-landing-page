@@ -93,23 +93,25 @@ function studio(renderer: T.WebGLRenderer) {
   });
   return env;
 }
-function makeProducts(scene: T.Scene) {
+function makeProducts(scene: T.Scene, compact: boolean) {
   const loader = new T.TextureLoader();
   const gold = new T.MeshStandardMaterial({
     color: 0xffb436,
     metalness: 1,
     roughness: 0.24,
   });
-  const edge = new T.CylinderGeometry(0.992, 0.992, 0.16, 864, 1, true);
+  const edgeSegments = compact ? 432 : 864;
+  const edge = new T.CylinderGeometry(0.992, 0.992, 0.16, edgeSegments, 1, true);
   const pos = edge.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const f = [1, 1, 0.982, 0.982][(i % 865) % 4];
+    const f = (i % (edgeSegments + 1)) % 4 < 2 ? 1 : 0.982;
     pos.setXYZ(i, pos.getX(i) * f, pos.getY(i), pos.getZ(i) * f);
   }
   edge.computeVertexNormals();
   edge.rotateX(Math.PI / 2);
-  const ring = new T.TorusGeometry(0.98, 0.022, 10, 160),
-    disc = new T.CircleGeometry(0.982, 160);
+  const rimSegments = compact ? 96 : 160;
+  const ring = new T.TorusGeometry(0.98, 0.022, compact ? 6 : 10, rimSegments),
+    disc = new T.CircleGeometry(0.982, rimSegments);
   const reversePlate = document.createElement("canvas");
   reversePlate.width = reversePlate.height = 768;
   const surface = reversePlate.getContext("2d")!;
@@ -280,16 +282,21 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
   const canvas = document.querySelector("canvas")!,
     stage = document.querySelector<HTMLElement>("#stage")!,
     pages = Array.from(document.querySelectorAll<HTMLElement>(".copy"));
+  const compact = matchMedia("(pointer: coarse)").matches;
+  const budgetDevice = compact && navigator.hardwareConcurrency <= 4;
+  let scaleLimit = compact ? (budgetDevice ? 1 : 1.25) : 1.5;
+  let slowFrames = 0;
+  stage.classList.toggle("compact-rendering", compact);
   let renderer: T.WebGLRenderer | undefined;
   try {
-    renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: !compact });
   } catch {
     stage.classList.add("fallback");
   }
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(23, 1, 1, 50000);
   if (renderer) scene.environment = studio(renderer).texture;
-  const { models, bars, updatePreview } = makeProducts(scene);
+  const { models, bars, updatePreview } = makeProducts(scene, compact);
   const glint = document.createElement("div");
   glint.className = "glint";
   stage.append(glint);
@@ -315,8 +322,7 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
     mobile = matchMedia(
       "(max-aspect-ratio: 9/10), (max-width: 660px) and (orientation: portrait)",
     ).matches;
-    renderer?.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.65 : 1.5));
-    renderer?.setSize(w, h, false);
+    renderer?.setDrawingBufferSize(w, h, Math.min(devicePixelRatio, scaleLimit));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     dist = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -454,6 +460,15 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
       c = smooth(p, 2.18, 2.84),
       pair = smooth(p, 3.12, 3.86),
       finish = smooth(p, 4.13, 4.85);
+    // Lower rendering resolution only after sustained slow frames on touch devices.
+    if (compact && renderer && !low && introDone && scaleLimit > 0.8) {
+      slowFrames = dt > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+      if (slowFrames >= 30) {
+        scaleLimit = Math.max(0.8, scaleLimit - 0.2);
+        slowFrames = 0;
+        renderer.setDrawingBufferSize(w, h, Math.min(devicePixelRatio, scaleLimit));
+      }
+    }
     const ivory = (a - b + c - pair + finish) * (1 - en);
     stage.style.setProperty("--pair", String((pair - finish) * (1 - en)));
     stage.style.setProperty("--ivory", String(ivory));
@@ -700,13 +715,16 @@ export function start(onUpdate: (chapter: number, coin: number) => void) {
         mat.emissiveIntensity = light * light * 0.89;
         mat.envMapIntensity = 0.065 * light;
       } else bars[1].position.z = 0.195 + close * 0.65;
-      shadow.style.width = shadow.style.height = 2 * r + "px";
+      const transformOnly = compact && !!renderer;
+      const shadowRadius = transformOnly ? 64 : r;
+      if (!transformOnly) shadow.style.width = shadow.style.height = 2 * r + "px";
       shadow.style.transform =
         "translate3d(" +
-        (u * w - r) +
+        (u * w - shadowRadius) +
         "px," +
-        (v * h - r) +
+        (v * h - shadowRadius) +
         "px,0) " +
+        (transformOnly ? "scale(" + r / shadowRadius + ") " : "") +
         (renderer
           ? (bar ? "rotate(-29deg) " : "") +
             "scaleY(" +
